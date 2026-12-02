@@ -459,11 +459,6 @@ body.tab-sys #pageTitle{display:none}
 .diag-soft-cat{display:inline-block;min-width:200px;color:var(--faint)}
 .diag-soft-cat .sr{font-size:0}
 #diagToolbar{padding:0 40px 12px;flex:none}
-#diagSearchBox{display:flex;align-items:center;gap:10px;height:42px;padding:0 16px;border-radius:21px;background:var(--panel);color:var(--faint)}
-#diagSearchBox .material-symbols-outlined{font-size:20px}
-#diagSearch{background:none;border:none;outline:none;color:var(--text);font:400 14px/normal Roboto,sans-serif;flex:1;align-self:stretch;margin:0;padding:0;min-width:0}
-#diagSearchBox .material-symbols-outlined{line-height:1;display:flex;align-items:center}
-#diagSearch::placeholder{color:var(--faint)}
 #diagBody{padding:0 40px 40px;flex:1;min-height:0;overflow-y:auto}
 .diag-group-head{display:flex;align-items:center;gap:10px;padding:16px 2px 6px}
 .diag-group-label{font:500 11px/16px Roboto;letter-spacing:.08em;text-transform:uppercase}
@@ -527,6 +522,15 @@ body.tab-sys #pageTitle{display:none}
 .disk-card.vol-card-warn{border-color:var(--warn)}
 .disk-card.highlight-flash,.dp-card.highlight-flash{animation:diskFlash 1.6s ease-out}
 .slot-grid{display:grid;gap:10px}
+.slot-chans{display:flex;gap:16px;flex-wrap:wrap}
+.slot-chan{flex:1 1 0;min-width:180px;display:flex;flex-direction:column;gap:8px}
+.slot-chan-label{font:500 11px/16px Roboto;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);padding:0 2px}
+.slot-chan .slot-grid{grid-auto-flow:column;grid-auto-columns:1fr}
+.slot-chip .slot-pos{color:var(--faint);margin-right:6px}
+.chan-verdict{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:400 14px/20px Roboto;color:var(--dim)}
+.chan-verdict .material-symbols-outlined{font-size:18px}
+.chan-verdict.ok .material-symbols-outlined{color:var(--ok)}
+.chan-verdict.warn{color:var(--warn)}
 .slot-chip{margin-left:0;height:36px;font-size:13px;line-height:36px;justify-content:center;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .slot-chip:hover{background:var(--info-c);color:var(--info-on-c)}
 .slot-chip.empty{border:1px dashed var(--line2);background:none;cursor:default}
@@ -593,7 +597,12 @@ body.dragging #drop{background:var(--info-c);color:var(--info-on-c)}
 .tl-nav{background:none;border:none;border-radius:20px;color:var(--dim);font-size:22px;width:40px;cursor:pointer;font-family:inherit}
 .tl-nav:hover:not(:disabled){background:#272A2F;color:var(--text)}
 .tl-nav:disabled{opacity:.3;cursor:default}
-#bars{display:flex;align-items:flex-end;gap:10px;height:132px}
+#bars{display:flex;align-items:flex-end;gap:10px;height:132px;overflow:hidden}
+#timeline.tl-collapsed #tl-inner{display:none}
+#tlResize{flex:none;height:14px;margin:-10px 0 -6px;display:flex;align-items:center;justify-content:center;cursor:row-resize;touch-action:none;user-select:none}
+#tlResize::before{content:'';width:56px;height:4px;border-radius:2px;background:var(--line2);transition:background .15s,width .15s}
+#tlResize:hover::before,#tlResize.dragging::before{background:var(--dim);width:72px}
+body.tl-resizing{cursor:row-resize;user-select:none}
 .bar{flex:1;display:flex;flex-direction:column-reverse;gap:2px;cursor:pointer;min-width:4px}
 .bar div{width:100%;border-radius:3px}
 .bar .seg-err{background:var(--err)}
@@ -616,43 +625,56 @@ body.dragging #drop{background:var(--info-c);color:var(--info-on-c)}
 .chip.c-info.on{background:var(--info-c);color:var(--info-on-c);border-color:transparent}
 .chip.src-chip.on{background:#272A2F;color:var(--text);border-color:var(--dim)}
 .chip-sep{width:1px;height:24px;background:var(--line2);margin:0 4px}
-.src-tag{flex:none;font:500 11px/22px Roboto;padding:0 8px;border-radius:6px;background:#272A2F;color:var(--dim);white-space:nowrap}
+.src-tag{flex:none;font:500 11px/20px Roboto;padding:0 8px;border-radius:6px;background:#272A2F;color:var(--dim);white-space:nowrap}
 .src-tag.src-both{color:var(--info)}
 .hook-tag{display:inline-block;height:20px;padding:0 8px;margin-left:6px;border-radius:6px;background:var(--warn-container);color:var(--warn);font:500 11px/20px Roboto;vertical-align:1px}
-#search{background:var(--panel);border:none;border-radius:22px;color:var(--text);padding:0 18px;height:44px;font:400 15px/44px Roboto;font-family:inherit;flex:1 1 100%;order:-1;margin:0 0 4px;outline:none}
-#search::placeholder{color:var(--faint)}
-#search::placeholder{color:var(--faint)}
-#search:focus{outline:none}
+/* Header search (every panel with a search box): round icon button beside Copy that opens into a field */
+.hsearch{display:flex;align-items:center;height:36px;width:36px;flex:none;border:1px solid #8D9199;border-radius:18px;overflow:hidden;cursor:pointer;transition:width .2s ease,background .15s}
+.hsearch:hover{background:#272A2F}
+.hsearch.open{width:340px;cursor:text;background:var(--panel)}
+.hsearch-icon{flex:none;width:34px;text-align:center;font-size:20px;color:var(--text)}
+.hsearch input{flex:1;min-width:0;background:none;border:none;color:var(--text);padding:0;margin:0;height:34px;font:400 14px/34px Roboto;font-family:inherit;outline:none}
+.hsearch input::placeholder{color:var(--faint)}
+.hsearch:not(.open) input{width:0}
+.hsearch-clear{flex:none;width:30px;text-align:center;font-size:18px;color:var(--faint);cursor:pointer;display:none}
+.hsearch.open.has-q .hsearch-clear{display:block}
+.hsearch-clear:hover{color:var(--text)}
 #clearDay{display:none;align-items:center;gap:6px;height:36px;padding:0 10px 0 14px;border-radius:8px;background:var(--info-c);color:var(--info-on-c);font:500 14px/36px Roboto;cursor:pointer;border:none;font-family:inherit}
 
 /* rows */
 #list{padding:8px 0 48px}
-.day-head{display:flex;align-items:center;gap:12px;padding:12px 4px 10px;color:var(--text);font:500 16px/22px Roboto}
+.day-head{display:flex;align-items:center;gap:12px;padding:10px 4px 4px;color:var(--text);font:500 16px/22px Roboto}
 .day-head .n{font:400 14px/20px Roboto;color:var(--faint)}
 .day-head .ln{flex:1;height:1px;background:var(--line)}
-.sev-head{display:flex;align-items:center;gap:8px;padding:8px 4px;font:500 12px/16px Roboto;letter-spacing:.08em;text-transform:uppercase}
+.sev-head{display:flex;align-items:center;gap:8px;padding:6px 4px 4px;font:500 12px/16px Roboto;letter-spacing:.08em;text-transform:uppercase}
 .sev-head .n{font-weight:400;letter-spacing:0;text-transform:none;color:var(--faint)}
 .sev-err{color:var(--err)}.sev-warn{color:var(--warn)}.sev-info{color:var(--dim)}
-.row{display:flex;align-items:center;gap:18px;padding:12px 18px;border-radius:12px;cursor:pointer;margin-bottom:2px;flex-wrap:wrap}
+.row{display:flex;align-items:center;gap:14px;padding:6px 16px;border-radius:10px;cursor:pointer;margin-bottom:2px;flex-wrap:wrap}
 .row:hover{background:#22262B}
 .row.open{background:#22262B}
 .row.cat-err{background:var(--err-container);border-left:4px solid var(--err)}
-.time{width:52px;flex:none;color:var(--faint);font:500 14px/20px 'Roboto Mono',monospace}
+.time{width:48px;flex:none;color:var(--faint);font:500 13px/20px 'Roboto Mono',monospace}
 .row.cat-err .time{color:var(--dim)}
-.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.evt-main{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;overflow:hidden}
+.evt-main .title{flex:0 1 auto;max-width:60%;font:500 15px/22px Roboto}
+.evt-main .src{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.open .evt-main{flex-wrap:wrap;row-gap:0}
+.row.open .evt-main .title{max-width:none}
+.row.open .evt-main .src{flex-basis:100%;white-space:normal}
 .d-err{background:var(--err)}.d-warn{background:var(--warn)}.d-info{background:var(--info)}
 .title{flex:1;min-width:0;font:500 16px/22px Roboto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row.open .title{white-space:normal}
 .row.cat-err .title{color:var(--err-on-c)}
 .src{display:block;color:var(--faint);font:400 14px/20px Roboto;margin-left:0}
 .row.cat-err .src{color:var(--dim)}
-.evt-meta{flex:none;font:500 13px/26px 'Roboto Mono',monospace;color:var(--dim);background:#111418;border:1px solid var(--line2);border-radius:8px;padding:0 10px}
+.evt-meta{flex:none;font:500 12px/22px 'Roboto Mono',monospace;color:var(--dim);background:#111418;border:1px solid var(--line2);border-radius:8px;padding:0 10px}
 .evt-chevron{flex:none;color:var(--faint)}
 .row.cat-err .evt-chevron{color:var(--err)}
 .msg{color:var(--dim);font:400 14px/22px 'Roboto Mono',monospace;padding:12px 0 2px;white-space:pre-wrap;display:none;word-break:break-word;cursor:text;user-select:text;width:100%}
-.row.open .msg{display:block;background:#111418;border-radius:10px;padding:14px 16px;margin-top:2px}
+.row.open .msg{display:block;background:#111418;border-radius:10px;padding:12px 14px;margin:4px 0 6px}
 .shut-facts{display:none;width:100%;grid-template-columns:130px 1fr;gap:8px 16px;background:#111418;border-radius:10px;padding:14px 16px;font:400 14px/20px Roboto;color:var(--text);cursor:text}
-.row.open .shut-facts{display:grid}
+.row.open .shut-facts{display:grid;margin-top:4px}
 .sf-k{color:var(--faint)}
 .sf-dim{color:var(--faint)}
 .sf-err{color:var(--err)}
@@ -660,14 +682,14 @@ body.dragging #drop{background:var(--info-c);color:var(--info-on-c)}
 .faq-row{padding:9px 8px}
 #empty{color:var(--faint);padding:40px 0;text-align:center;display:none}
 @media (max-width:600px){
-  #search{width:100%;margin-left:0}
+  .hsearch.open{width:200px}
   #pageTitle{font-size:28px;padding:24px 16px 0}
 }@media print{
   body,#appShell,#content{height:auto!important;overflow:visible!important}
   #sidebar{display:none!important}
   .dp-view,#summaryView,#diagsummaryView,#relView{display:block!important}
   .dp-body,.dp-split,.dp-content,.rel-content,#summaryBody,#diagBody,#list,.evt-layout,.evt-facets,.evt-rows{overflow:visible!important;height:auto!important;flex:none!important}
-  .dp-actions,#summaryActions,#diagActions{display:none!important}
+  .dp-actions,#summaryActions,#diagActions,#tlResize{display:none!important}
 }
 /* Shorter screens (1080p at 100-125% scaling, laptops) - tighten the sidebar so it fits without
    scrolling. Must stay at the end of the stylesheet so these override the base rules above. */
@@ -773,6 +795,7 @@ body.dragging #drop{background:var(--info-c);color:var(--info-on-c)}
   <div id="diagHead">
     <div id="diagCrumb"><span class="crumb">Diagnostics <span class="material-symbols-outlined" style="font-size:16px">chevron_right</span> <b>Diagnostic Summary</b></span>
       <div id="diagActions">
+        <div class="hsearch"><span class="material-symbols-outlined hsearch-icon" title="Search">search</span><input id="diagSearch" type="text" placeholder="Search notes, components, event IDs" autocomplete="off" spellcheck="false"><span class="material-symbols-outlined hsearch-clear" title="Clear search">close</span></div>
         <div class="m3-btn" id="copyNotesBtn"><span class="material-symbols-outlined" style="font-size:18px">content_copy</span>Copy</div>
       </div>
     </div>
@@ -782,9 +805,6 @@ body.dragging #drop{background:var(--info-c);color:var(--info-on-c)}
     </div>
   </div>
   <div id="diagStats"></div>
-  <div id="diagToolbar">
-    <div id="diagSearchBox"><span class="material-symbols-outlined">search</span><input id="diagSearch" placeholder="Search notes, components, event IDs"></div>
-  </div>
   <div id="diagBody"></div>
 </div>
 
@@ -792,11 +812,12 @@ body.dragging #drop{background:var(--info-c);color:var(--info-on-c)}
 <div class="dp-head">
   <div class="dp-crumb"><span class="crumb">Diagnostics <span class="material-symbols-outlined" style="font-size:16px">chevron_right</span> <b>Events</b></span>
     <div class="dp-actions">
+      <div class="hsearch"><span class="material-symbols-outlined hsearch-icon" title="Search">search</span><input id="search" type="text" placeholder="Search program, source, message or event ID" autocomplete="off" spellcheck="false"><span class="material-symbols-outlined hsearch-clear" title="Clear search">close</span></div>
       <div class="m3-btn" id="copyRelBtn"><span class="material-symbols-outlined" style="font-size:18px">content_copy</span>Copy</div>
       <div class="m3-btn filled" id="printRelBtn"><span class="material-symbols-outlined" style="font-size:18px">print</span>Print</div>
     </div>
   </div>
-  <div><div class="dp-title">Events</div><div class="dp-sub" id="relSub"></div></div>
+  <div><div class="dp-title">Events</div></div>
 </div>
 <div class="rel-content">
 <div id="timeline">
@@ -810,6 +831,7 @@ body.dragging #drop{background:var(--info-c);color:var(--info-on-c)}
     <div id="tl-main"><div id="bars"></div><div id="axis"></div></div>
   </div>
 </div>
+<div id="tlResize" title="Drag to resize the chart and event list &middot; double-click to collapse or restore the chart"></div>
 
 <div id="controls">
   <button class="chip c-err" data-cat="err"><span class="material-symbols-outlined">error</span>Error<span class="n"></span></button>
@@ -820,7 +842,6 @@ body.dragging #drop{background:var(--info-c);color:var(--info-on-c)}
   <button class="chip src-chip" data-src="rel">Reliability<span class="n"></span></button>
   <button class="chip src-chip" data-src="sys">System log<span class="n"></span></button>
   <button id="clearDay"></button>
-  <input id="search" type="text" placeholder="Search program, source, message or event ID">
 </div>
 
 <div id="list"></div>
@@ -889,6 +910,27 @@ const VER = /*__VER__*/"";
 const GEN = /*__GEN__*/"";
 
 // --- parsing / classification ---
+// Header search, shared by every panel that has one so it sits in the same place (top right,
+// beside Copy) and behaves the same: a round icon button that opens into a field, stays open
+// while it holds a query, Escape clears it (and closes it once empty), clicking away from an
+// empty field closes it. onQ gets the lower-cased query on every change.
+function headerSearchHtml(id,placeholder,value){
+  value=value||'';
+  return '<div class="hsearch'+(value?' open has-q':'')+'"><span class="material-symbols-outlined hsearch-icon" title="Search">search</span>'+
+    '<input id="'+id+'" type="text" placeholder="'+esc(placeholder)+'" autocomplete="off" spellcheck="false" value="'+esc(value)+'">'+
+    '<span class="material-symbols-outlined hsearch-clear" title="Clear search">close</span></div>';
+}
+function wireHeaderSearch(id,onQ){
+  const inp=document.getElementById(id); if(!inp)return;
+  const wrap=inp.closest('.hsearch'), clr=wrap.querySelector('.hsearch-clear');
+  const sync=()=>wrap.classList.toggle('has-q',!!inp.value);
+  const clear=()=>{inp.value='';sync();onQ('');};
+  wrap.addEventListener('click',e=>{if(e.target!==clr){wrap.classList.add('open');inp.focus();}});
+  inp.addEventListener('input',()=>{sync();onQ(inp.value.toLowerCase());});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(!inp.value&&document.activeElement!==inp)wrap.classList.remove('open');},120));
+  inp.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();if(inp.value)clear();else{inp.blur();wrap.classList.remove('open');}}});
+  clr.addEventListener('click',e=>{e.stopPropagation();clear();inp.focus();});
+}
 function parseDate(s){
   // The PowerShell side always formats timestamps as MM/dd/yyyy (see every ToString("MM'/'dd'/'yyyy...")
   // call in the collector) - never locale-dependent DD/MM. Guessing the order from the numbers
@@ -1081,10 +1123,10 @@ function render(){
     bar.className='bar'+(state.day===k?' active':'')+((b.err+b.warn)===0?' clean':'');
     bar.title=fmtDay(k)+' \u00b7 '+tot+' event'+(tot===1?'':'s')+(b.err?' ('+b.err+' error)':'');
     if(!tot){const s=document.createElement('div');s.className='seg-ok';s.style.height='3px';s.style.opacity='.45';bar.appendChild(s);}
-    const h=x=>Math.round(x/max*64);
-    if(b.rest){const s=document.createElement('div');s.className='seg-ok';s.style.height=Math.max(tot?3:0,h(b.rest))+'px';bar.appendChild(s);}
-    if(b.warn){const s=document.createElement('div');s.className='seg-warn';s.style.height=Math.max(8,h(b.warn))+'px';bar.appendChild(s);}
-    if(b.err){const s=document.createElement('div');s.className='seg-err';s.style.height=Math.max(8,h(b.err))+'px';bar.appendChild(s);}
+    const h=(x,lo)=>'max('+lo+'px,calc(var(--tlScale,64px)*'+(x/max).toFixed(4)+'))';
+    if(b.rest){const s=document.createElement('div');s.className='seg-ok';s.style.height=h(b.rest,3);bar.appendChild(s);}
+    if(b.warn){const s=document.createElement('div');s.className='seg-warn';s.style.height=h(b.warn,8);bar.appendChild(s);}
+    if(b.err){const s=document.createElement('div');s.className='seg-err';s.style.height=h(b.err,8);bar.appendChild(s);}
     bar.onclick=()=>{state.day=state.day===k?null:k;render();};
     bars.appendChild(bar);
   });
@@ -1150,7 +1192,7 @@ function render(){
         const meta=shut?'':esc(e.s)+' \u00b7 '+esc(e.e);
         row.innerHTML='<span class="time mono">'+times[0]+'</span>'+
           '<span class="dot d-'+e.cat+'"></span>'+
-          '<div style="flex:1;min-width:0"><div class="title">'+title+'</div><div class="src">'+summary(e)+'</div></div>'+
+          '<div class="evt-main"><span class="title">'+title+'</span><span class="src">'+summary(e)+'</span></div>'+
           '<span class="src-tag src-'+e.src+'">'+esc(SRC_LABEL[e.src])+'</span>'+
           (meta?'<span class="evt-meta mono">'+meta+'</span>':'')+
           '<span class="material-symbols-outlined evt-chevron">'+(open?'expand_less':'expand_more')+'</span>'+
@@ -1164,11 +1206,6 @@ function render(){
     });
   });
   document.getElementById('empty').style.display=shown.length?'none':'block';
-
-  const relSubEl=document.getElementById('relSub');
-  if(relSubEl&&events.length){
-    relSubEl.textContent=events.length+' event'+(events.length===1?'':'s')+' from reliability history and the System log \u00b7 '+fmtDay(events[events.length-1].dayKey)+' \u2013 '+fmtDay(events[0].dayKey);
-  }
 }
 function summary(e){
   if(e.kind==='shutdown')return esc(e.shut.bcLabel?'Blue screen \u00b7 '+e.shut.bcLabel:e.shut.cause);
@@ -1224,9 +1261,42 @@ document.querySelectorAll('.chip[data-src]').forEach(c=>c.onclick=()=>{
   render();
 });
 document.getElementById('clearDay').onclick=()=>{state.day=null;render();};
+// Drag handle between the chart and the event list: drag up to shrink the chart (giving the list
+// more room), past the minimum to collapse it, down to enlarge it. Double-click toggles collapse.
+(function(){
+  const handle=document.getElementById('tlResize'), tl=document.getElementById('timeline'), bars=document.getElementById('bars');
+  const MIN=40, MAX=400, DEF=132, KEY='pchh.tlHeight';
+  let saved=DEF; try{const v=parseInt(localStorage.getItem(KEY));if(!isNaN(v))saved=v;}catch(_){}
+  function apply(px,store){
+    const collapsed=px<MIN;
+    tl.classList.toggle('tl-collapsed',collapsed);
+    if(!collapsed){const hh=Math.min(MAX,px);bars.style.height=hh+'px';bars.style.setProperty('--tlScale',Math.max(16,Math.round(hh*0.5))+'px');}
+    if(store){try{localStorage.setItem(KEY,String(collapsed?0:Math.min(MAX,px)));}catch(_){}}
+  }
+  apply(saved,false);
+  let lastOpen=saved>=MIN?saved:DEF;
+  handle.addEventListener('pointerdown',ev=>{
+    ev.preventDefault();
+    handle.setPointerCapture(ev.pointerId);
+    const startY=ev.clientY, startH=tl.classList.contains('tl-collapsed')?0:bars.clientHeight;
+    let cur=startH;
+    handle.classList.add('dragging'); document.body.classList.add('tl-resizing');
+    const move=e=>{cur=Math.round(startH+(e.clientY-startY)); apply(cur,false);};
+    const up=()=>{
+      handle.removeEventListener('pointermove',move); handle.removeEventListener('pointerup',up); handle.removeEventListener('pointercancel',up);
+      handle.classList.remove('dragging'); document.body.classList.remove('tl-resizing');
+      if(cur>=MIN) lastOpen=Math.min(MAX,cur);
+      apply(cur,true);
+    };
+    handle.addEventListener('pointermove',move); handle.addEventListener('pointerup',up); handle.addEventListener('pointercancel',up);
+  });
+  handle.addEventListener('dblclick',()=>{
+    apply(tl.classList.contains('tl-collapsed')?lastOpen:0,true);
+  });
+})();
 document.getElementById('tlPrev').onclick=()=>{state.tlEnd=Math.max(TL_WIN-1,state.tlEnd-TL_WIN);render();};
 document.getElementById('tlNext').onclick=()=>{state.tlEnd=state.tlEnd+TL_WIN;render();};
-document.getElementById('search').oninput=e=>{state.q=e.target.value.toLowerCase();render();};
+wireHeaderSearch('search',q=>{state.q=q;render();});
 const copyRelBtn=document.getElementById('copyRelBtn');
 if(copyRelBtn)copyRelBtn.onclick=()=>{
   const rows=[...document.querySelectorAll('#list .row')].map(r=>r.textContent.replace(/\s*\n\s*/g,' ').trim());
@@ -1490,12 +1560,9 @@ function renderProcesses(){
   const totalMemMB=PROCS.reduce((a,p)=>a+(+p.mem||0),0);
   const totalMemGB=totalMemMB/1024;
 
-  let h='<div class="dp-head"><div class="dp-crumb"><span class="crumb">Software <span class="material-symbols-outlined" style="font-size:16px">chevron_right</span> <b>Running Processes</b></span></div>'+
+  let h='<div class="dp-head"><div class="dp-crumb"><span class="crumb">Software <span class="material-symbols-outlined" style="font-size:16px">chevron_right</span> <b>Running Processes</b></span><div class="dp-actions">'+headerSearchHtml('procSearch','Search process name',PS_.q)+'</div></div>'+
     '<div class="dp-title-row"><div><div class="dp-title">Running processes</div><div class="dp-sub">'+PROCS.length+' distinct process name'+(PROCS.length===1?'':'s')+' \u00b7 '+totalInstances+' instance'+(totalInstances===1?'':'s')+' \u00b7 '+(totalMemGB>=1?totalMemGB.toFixed(1)+' GB':Math.round(totalMemMB)+' MB')+' working set at capture</div></div></div></div>';
 
-  h+='<div class="list-controls">'+
-    '<div class="list-search"><span class="material-symbols-outlined">search</span><input id="procSearch" type="text" placeholder="Search process name"></div>'+
-    '</div>';
 
   h+='<div class="list-wrap">'+
     '<div class="list-head" style="grid-template-columns:1fr 140px 140px">'+
@@ -1508,8 +1575,7 @@ function renderProcesses(){
     '<div class="list-pager" id="procPager"></div>';
 
   v.innerHTML=h;
-  const pf=document.getElementById('procSearch');
-  if(pf)pf.oninput=e=>{PS_.q=e.target.value.toLowerCase();PS_.page=1;renderProcList();};
+  wireHeaderSearch('procSearch',q=>{PS_.q=q;PS_.page=1;renderProcList();});
   v.querySelectorAll('.list-head-col.sortable').forEach(hd=>hd.onclick=()=>{
     const k=hd.dataset.key;
     if(PS_.key===k)PS_.dir=-PS_.dir; else {PS_.key=k;PS_.dir=k==='name'?1:-1;}
@@ -1544,7 +1610,7 @@ function renderAppsList(programs){
     else appsBadgeEl.style.display='none'; }
 
   let h='<div class="dp-head"><div class="dp-crumb"><span class="crumb">Software <span class="material-symbols-outlined" style="font-size:16px">chevron_right</span> <b>Installed Programs</b></span>'+
-    '<div class="dp-actions"><div class="m3-btn" id="copyAppsBtn"><span class="material-symbols-outlined" style="font-size:18px">content_copy</span>Copy</div></div></div>'+
+    '<div class="dp-actions">'+headerSearchHtml('progSearch','Search program name',PG_.q)+'<div class="m3-btn" id="copyAppsBtn"><span class="material-symbols-outlined" style="font-size:18px">content_copy</span>Copy</div></div></div>'+
     '<div class="dp-title-row"><div><div class="dp-title">Installed programs</div><div class="dp-sub">'+PROGS_ALL.length+' program'+(PROGS_ALL.length===1?'':'s')+' from the uninstall registry'+(flaggedCount?' \u00b7 '+flaggedCount+' matched a known-software flag':'')+'</div></div></div></div>';
 
   h+='<div class="list-flagband"><div class="list-flagband-inner">'+
@@ -1560,7 +1626,6 @@ function renderAppsList(programs){
     '</div></div></div>';
 
   h+='<div class="list-controls">'+
-    '<div class="list-search"><span class="material-symbols-outlined">search</span><input id="progSearch" type="text" placeholder="Search program name"></div>'+
     '<div class="list-sort" id="progSortToggle"><span class="material-symbols-outlined">calendar_month</span><span id="progSortLabel">Newest first</span></div>'+
     '</div>';
 
@@ -1575,8 +1640,7 @@ function renderAppsList(programs){
     '<div class="list-pager" id="progPager"></div>';
 
   v.innerHTML=h;
-  const ps=document.getElementById('progSearch');
-  if(ps)ps.oninput=e=>{PG_.q=e.target.value.toLowerCase();PG_.page=1;renderProgList();};
+  wireHeaderSearch('progSearch',q=>{PG_.q=q;PG_.page=1;renderProgList();});
   v.querySelectorAll('.list-head-col.sortable').forEach(hd=>hd.onclick=()=>{
     const k=hd.dataset.key;
     if(PG_.key===k)PG_.dir=-PG_.dir; else {PG_.key=k;PG_.dir=k==='date'?-1:1;}
@@ -1635,7 +1699,7 @@ function renderUpdates(){
   const updatesBadgeEl=document.getElementById('updatesTabBadge');
   if(updatesBadgeEl){ if(failCount||win10){updatesBadgeEl.textContent=failCount+(win10?1:0);updatesBadgeEl.style.display='';} else {updatesBadgeEl.style.display='none';} }
 
-  let h='<div class="dp-head"><div class="dp-crumb"><span class="crumb">Software <span class="material-symbols-outlined" style="font-size:16px">chevron_right</span> <b>Windows Updates</b></span></div>'+
+  let h='<div class="dp-head"><div class="dp-crumb"><span class="crumb">Software <span class="material-symbols-outlined" style="font-size:16px">chevron_right</span> <b>Windows Updates</b></span>'+(HOTFIXES.length?'<div class="dp-actions">'+headerSearchHtml('hfSearch','Search installed updates',HF_.q)+'</div>':'')+'</div>'+
     '<div class="dp-title-row"><div><div class="dp-title">Windows updates</div>'+
     (lastInstall?'<div class="dp-sub">Last installed '+esc(lastInstall.date)+(failCount?' \u00b7 '+failCount+' recent attempt'+(failCount===1?'':'s')+' failed':'')+'</div>':'')+
     '</div></div></div>';
@@ -1652,7 +1716,6 @@ function renderUpdates(){
   h+='<div class="dp-body" style="padding-top:0;grid-template-columns:1fr">';
   if(HOTFIXES.length){
     h+='<div class="dp-card"><div class="dp-card-head"><div class="dp-card-title">Installed updates</div><span class="dp-card-count">'+HOTFIXES.length+'</span></div>'+
-      '<div style="margin:4px 0 12px"><div class="list-search" style="height:40px"><span class="material-symbols-outlined" style="font-size:18px">search</span><input id="hfSearch" type="text" placeholder="Filter updates"></div></div>'+
       '<dl class="dp-kv" id="hfList"></dl><div class="list-pager" id="hfPager"></div></div>';
   }
   if(WUHISTORY.length){
@@ -1662,8 +1725,7 @@ function renderUpdates(){
   h+='</div>';
 
   v.innerHTML=h;
-  const hf=document.getElementById('hfSearch');
-  if(hf)hf.oninput=e=>{HF_.q=e.target.value.toLowerCase();HF_.page=1;renderHfList();};
+  wireHeaderSearch('hfSearch',q=>{HF_.q=q;HF_.page=1;renderHfList();});
   renderHfList();
   renderWuHistList();
 }
@@ -1707,6 +1769,7 @@ const FAQ_DATA=[
 {id:'tweak-tools',q:"Tweaking Tools Detected",a:"This PC shows traces left behind by a Windows tweaking or 'debloat' tool, such as Chris Titus WinUtil, or a modified Windows like AtlasOS or ReviOS. These are only named when the tool leaves something unique behind (its own log files, restore point or system folder), so the detection is reliable.<br><br>Using these tools isn't wrong, and many of their changes are harmless. It's flagged because some options switch off services that updates, the Store, security or games depend on - so it's useful to know when chasing a problem that doesn't make sense otherwise.<br><br>Most tools can undo their own changes (WinUtil has 'Undo selected tweaks'), or a restore point from before the tool ran can be used. AtlasOS and ReviOS change Windows too deeply to fully undo - a clean reinstall is the reliable fix if problems persist.",tools:[]},
 {id:'tweaked-settings',q:"Changed System Settings",a:"These are settings that are different from how Windows ships and are known to cause problems. The report can't tell who changed them - a tweaking tool, a guide, an app, or a work/school policy - so it only lists the setting and what it affects.<br><br><b>Red</b> items break core things like Windows Update, the Store or security and are worth fixing first. <b>Yellow</b> items reduce safety or commonly cause odd problems. Grey items are listed for reference and are usually fine.<br><br>Disabled services can be set back in services.msc (most should be 'Manual' or 'Automatic'). Policy settings live in the Group Policy editor or registry. If a tweaking tool was used, its own undo option is the cleanest way back.",tools:["Autoruns"]},
 {id:'ram-bitflip',q:"RAM Bit-Flips",a:"Some blue screens record the memory address Windows was trying to read when it crashed. When two crashes point at addresses that are almost identical &mdash; same ending, only a few bits different &mdash; it usually means it was the <i>same</i> address both times, with one or more bits flipped in memory. That's a classic sign of faulty or unstable RAM rather than a bad driver.<br><br>'Possible' means one such pair was found; 'Likely' means several, or one alongside lots of different stop codes or the same instruction crashing again. It's a hint, not proof &mdash; a clean result doesn't rule RAM out either.<br><br>What to do:<ul style='margin:8px 0 8px 20px;padding:0'><li>Turn off XMP/EXPO in the BIOS and see if the crashes stop</li><li>Run a RAM test (TestMem5 in Windows, or MemTest86 from USB) for several passes</li><li>If it fails, test one stick at a time to find the bad one</li><li>Update the BIOS &mdash; newer versions often improve memory stability</li></ul>",tools:["MemTest86","OCCT"]},
+{id:'ram-channel',q:"RAM Channels (Single vs Dual)",a:"Most desktop and laptop processors talk to memory over two channels (A and B) at once. With modules in both channels, the processor can move about twice as much data per second as with everything in one channel. Games and integrated graphics notice this most.<br><br>On a 4-slot board, the slots usually go A1, A2, B1, B2, and the recommended pair for two modules is normally A2 and B2 &mdash; the 2nd and 4th slots from the processor, not the first two side by side. That's why the slot map shows slots grouped by channel.<br><br>If this report says all modules are in one channel, check the motherboard manual for the recommended slots and move one module to the other channel. The channel information comes from the slot labels the motherboard's firmware reports; on a few boards these labels are wrong, so the manual and the printed labels on the board itself are the final word.",tools:["CPU-Z"]},
 {id:'ram-speed',q:"RAM Speed (XMP/EXPO)",a:"Your memory (RAM) is capable of running faster than it currently is. This almost always means that a feature called XMP (Intel) or EXPO (AMD) isn't enabled.<br><br>XMP/EXPO is a one-click profile in the BIOS that allows your RAM to run at its advertised speed. When it's disabled, your RAM will default to a lower speed. Enabling it isn't overclocking, and isn't dangerous. We'd recommend enabling it, which can be done through your BIOS. If you're unsure how to do that, you can ask one of our advisors for more help.<br><br><i>Note: some systems can struggle to run RAM at its full advertised speed for various reasons, which is why it isn't enabled by default. When this happens, it can sometimes help to disable it, to prevent system instability or crashes.</i><br><br>This isn't dangerous either way, but running below the rated speed does mean the RAM isn't performing the way it was bought to.",tools:["CPU-Z"]},
 {id:'pagefile-manual',q:"Page File Manually Managed",a:"Windows normally handles the page file (a portion of a drive used as overflow when physical RAM fills up) itself, growing and shrinking it as needed. Someone has turned off 'Automatically manage paging file size for all drives', meaning it's set to a fixed size (or a custom drive) by hand instead.<br><br>This isn't inherently a problem, but it's a common source of trouble if the size chosen is too small for the workload, or if it was set on a drive that's since become full or was removed/replaced. A page file that's too small can cause 'out of memory' errors or crashes even when the drive has plenty of free space otherwise.<br><br>If there isn't a specific reason it was changed (some people do this deliberately to save SSD writes, or as an old 'performance tweak' that no longer really applies on modern systems), switching it back to automatic under System Properties &gt; Advanced &gt; Performance Settings &gt; Advanced &gt; Virtual Memory is usually the simplest fix.",tools:[]},
 {id:'pagefile-disabled',q:"No Page File Configured",a:"There is no page file on this PC at all - every drive is set to 'No paging file' rather than a size. This is more serious than a manually-sized page file, and isn't recommended even on a system with a lot of RAM.<br><br>Without a page file, Windows has nowhere to overflow to once physical RAM fills up, so instead of slowing down it can crash, refuse to launch programs, or throw 'out of memory' errors well before RAM actually looks full (some of it is reserved and can't be reallocated the way a page file's space can). It also prevents Windows from writing a memory dump when the system crashes, which removes a key diagnostic tool for tracking down the cause of any crash.<br><br>The fix is the same either way: System Properties &gt; Advanced &gt; Performance Settings &gt; Advanced &gt; Virtual Memory, then either switch back to 'Automatically manage paging file size for all drives', or manually set a page file on at least one drive.",tools:[]},
@@ -2300,6 +2363,8 @@ function renderSummary(){
   if(RAM.length){
     const slow=RAM.filter(m=>effRated(m)&&m.conf&&+m.conf<+effRated(m));
     if(slow.length)notes.push(dataLink('memory','ram-speed','<span class="y">RAM configured at '+esc(slow[0].conf)+' MT/s, rated '+esc(effRated(slow[0]))+' MT/s</span>'));
+    const ch=ramChannels();
+    if(ch&&RAM.length>1&&ch.used.length===1&&ch.layout&&ch.layout.length>1)notes.push(dataLink('memory','ram-channel','<span class="y">All '+RAM.length+' RAM modules are in channel '+esc(ch.used[0])+' (single channel)</span>'));
   }
   if(BITFLIP&&BITFLIP.verdict&&BITFLIP.verdict!=='None'){
     const n=(BITFLIP.pairs||[]).length;
@@ -2463,12 +2528,17 @@ function renderSummary(){
       const ramTypes=[...new Set(RAM.map(m=>m.ddrType).filter(Boolean))];
       const ramTypeLabel=ramTypes.length===1?ramTypes[0]:'';
       const ramSlow=RAM.some(m=>effRated(m)&&m.conf&&+m.conf<+effRated(m));
+      const ramCh=ramChannels();
+      const ramSingleCh=!!(ramCh&&RAM.length>1&&ramCh.used.length===1&&ramCh.layout&&ramCh.layout.length>1);
+      const ramChN=ramCh?ramCh.used.length:0;
+      const ramChLine=!ramCh?'':ramChN>1?'Channels: '+(ramChN===2?'Dual':ramChN===3?'Triple':ramChN===4?'Quad':ramChN)+' ('+ramCh.used.join(' + ')+')':ramSingleCh?'Channels: Single (all in '+ramCh.used[0]+')':RAM.length===1?'Channels: Single (one module)':'';
       tiles.push({cls:'ram',icon:'developer_board',label:'Memory',tab:'memory',value:heroRamGB+' GB'+(ramMfrLabel?' '+ramMfrLabel:'')+(ramTypeLabel?' '+ramTypeLabel:''),
-        badge:ramSlow,
+        badge:ramSlow||ramSingleCh,
         lines:[
         heroRamRated?'Rated: '+heroRamRated+' MT/s':'',
         heroRamConf?'Configured: '+heroRamConf+' MT/s'+(ramSlow?' \u2014 XMP/EXPO disabled':''):'',
         'Modules: '+RAM.length,
+        ramChLine,
         (MEMUSE&&MEMUSE.pt)?'In use: '+MEMUSE.pu.toFixed(1)+' GB ('+Math.round(MEMUSE.pu/MEMUSE.pt*100)+'%)':''
       ].filter(Boolean)});
     }
@@ -2702,7 +2772,8 @@ function renderSummary(){
     body.innerHTML=h;
   }
   renderDiagBody();
-  document.getElementById('diagSearch').oninput=renderDiagBody;
+  renderSummary._diag=renderDiagBody;
+  if(!renderSummary._searchWired){renderSummary._searchWired=true;wireHeaderSearch('diagSearch',()=>renderSummary._diag());}
   document.querySelectorAll('.diag-stat').forEach(el=>el.onclick=()=>{
     diagFilter=(diagFilter===el.dataset.key)?null:el.dataset.key;
     document.querySelectorAll('.diag-stat').forEach(x=>x.classList.toggle('on',x.dataset.key===diagFilter));
@@ -3312,6 +3383,63 @@ function renderCPU(){
     else{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done();}
   };
 }
+// Work out which memory channel (A, B, ...) and slot number each module sits in from the
+// firmware's slot labels. Vendors word these differently: "DIMM_A2", "DDR5-A2", "A1_DIMM",
+// "ChannelA-DIMM0" (Intel/laptops), or "DIMM 1" with the channel only in the bank label
+// ("P0 CHANNEL A", AMD). Returns null for anything it can't read, so the report never guesses.
+function ramPos(m){
+  const loc=String(m.slot||'').replace(/\s*\(position \d+\)$/,''), bank=String(m.bank||'');
+  let r;
+  if((r=loc.match(/CONTROLLER\s*(\d)\W*CHANNEL\s*([A-H])\b[^\d]*?DIMM\s*(\d)/i))) return {ctl:+r[1],ch:r[2].toUpperCase(),n:+r[3],zero:true};
+  if((r=loc.match(/CHANNEL\s*([A-H])\b[^\d]*?DIMM\s*(\d)/i))) return {ch:r[1].toUpperCase(),n:+r[2],zero:true};
+  if((r=loc.match(/(?:DIMM|DDR\d?)[\s_-]*([A-H])[\s_-]?(\d)\b/i))) return {ch:r[1].toUpperCase(),n:+r[2]};
+  if((r=loc.match(/(?:^|[^A-Z])([A-H])(\d)[\s_-]*DIMM/i))) return {ch:r[1].toUpperCase(),n:+r[2]};
+  if((r=loc.match(/^\s*(?:CH(?:ANNEL)?[\s_-]*)?([A-H])[\s_-]?(\d)\s*$/i))) return {ch:r[1].toUpperCase(),n:+r[2]};
+  const bc=bank.match(/CHANNEL\s*([A-H])\b/i);
+  if(bc){ const d=loc.match(/DIMM\s*(\d)/i)||bank.match(/DIMM\s*(\d)/i); return {ch:bc[1].toUpperCase(),n:d?+d[1]:null,zero:true}; }
+  return null;
+}
+// Channel picture for the slot map: which channels hold memory, and (when the labels and the
+// board's slot count agree) every physical slot in order, so an "A2 + B2" setup isn't drawn as
+// "slots 1 and 2 filled", which looks like a single-channel mistake when it's the correct layout.
+function ramChannels(){
+  const pos=RAM.map(ramPos);
+  if(!RAM.length||pos.some(p=>!p)) return null;
+  // Intel "ControllerN-ChannelX" labels: with modules on 2+ controllers, the controller is the
+  // channel. All on one controller and one channel letter can't be told apart from dual channel
+  // (boards differ), so make no claim rather than risk a false "single channel" warning.
+  if(pos.some(p=>p.ctl!==undefined)){
+    if(!pos.every(p=>p.ctl!==undefined)) return null;
+    const ctls=new Set(pos.map(p=>p.ctl)), letters=new Set(pos.map(p=>p.ch));
+    if(ctls.size>1){ if(letters.size>1) return null; pos.forEach(p=>{p.ch=String.fromCharCode(65+p.ctl);}); }
+    else if(letters.size===1&&RAM.length>1) return null;
+  }
+  const used=[...new Set(pos.map(p=>p.ch))].sort();
+  const res={used, layout:null};
+  const slots=+RAMSLOTS||0;
+  if(!slots||pos.some(p=>p.n===null)) return res;
+  const hi=Math.max(...used.map(c=>c.charCodeAt(0)-65))+1;
+  const nCh=Math.max(hi, slots<=2?slots:Math.ceil(slots/2));
+  if(slots%nCh) return res;
+  const per=slots/nCh;
+  const zero=pos.some(p=>p.zero||p.n===0);
+  const base=zero?0:1;
+  const chans=[];
+  for(let c=0;c<nCh;c++){
+    const L=String.fromCharCode(65+c);
+    chans.push({ch:L, slots:Array.from({length:per},(_,i)=>({label:zero?'':L+(i+base), mod:-1}))});
+  }
+  for(let i=0;i<pos.length;i++){
+    const p=pos[i], c=chans[p.ch.charCodeAt(0)-65];
+    if(!c) return res;
+    const k=per===1?0:p.n-base;
+    if(k<0||k>=per||c.slots[k].mod!==-1) return res;
+    c.slots[k].mod=i;
+    if(per===1&&!zero) c.slots[0].label=p.ch+p.n;
+  }
+  res.layout=chans;
+  return res;
+}
 function renderMemory(){
   const v=document.getElementById('memoryView');
   const sp=parseSpecs(SPECS);
@@ -3329,12 +3457,16 @@ function renderMemory(){
   const typeSet=[...new Set(RAM.map(m=>m.ddrType).filter(Boolean))];
   const mfrSet=[...new Set(RAM.map(m=>m.mfr).filter(Boolean))];
   const ramSlow=RAM.some(m=>effRated(m)&&m.conf&&+m.conf<+effRated(m));
+  const chInfo=ramChannels();
+  // Only flag single channel when it's certain: 2+ modules, all labels read, all in one channel,
+  // on a board that has more than one channel.
+  const singleCh=!!(chInfo&&RAM.length>1&&chInfo.used.length===1&&chInfo.layout&&chInfo.layout.length>1);
 
   const memTitle='Memory (RAM)'+(totalGB?' '+totalGB+'GB':'')+(typeSet.length===1?' '+typeSet[0]:'')+(confSet.length?' '+confSet.join('/')+'MT/s':'');
   const memSub=[mfrSet.length===1?mfrSet[0]:'',RAM.length+' module'+(RAM.length===1?'':'s')].filter(Boolean).join(' \u00b7 ');
   const bfHit=!!(BITFLIP&&BITFLIP.verdict&&BITFLIP.verdict!=='None');
   const bfLikely=bfHit&&BITFLIP.verdict==='Likely';
-  const memWarn=(ramSlow?1:0)+(bfHit?1:0);
+  const memWarn=(ramSlow?1:0)+(bfHit?1:0)+(singleCh?1:0);
   const statusCls=bfLikely?'err':memWarn?'warn':'ok';
   const memBadgeEl=document.getElementById('memoryTabBadge');
   if(memBadgeEl){ if(memWarn){memBadgeEl.textContent=memWarn;memBadgeEl.style.display='';} else {memBadgeEl.style.display='none';} }
@@ -3361,12 +3493,31 @@ function renderMemory(){
       '<span class="dp-banner-link">Explain \u2192</span></div>';
   }
 
-  if(RAMSLOTS){
-    const slotCols=Math.max(RAMSLOTS,RAM.length);
-    h+='<div><div class="dp-section-label">Slot map</div><div class="dp-card slot-grid" style="grid-template-columns:repeat('+slotCols+',1fr)">'+
-      RAM.map((m,i)=>'<span class="vol-chip plain slot-chip" onclick="highlightModule('+i+')" title="Show this module">'+esc(m.slot||'?')+' \u00b7 '+esc(m.cap)+' GB</span>').join('')+
-      Array.from({length:Math.max(0,RAMSLOTS-RAM.length)},()=>'<span class="vol-chip plain slot-chip empty">Empty</span>').join('')+
-      '</div></div>';
+  {
+    const modChip=i=>'<span class="vol-chip plain slot-chip" onclick="highlightModule('+i+')" title="Show this module">'+esc(String(RAM[i].slot||'?').replace(/\s*\(position \d+\)$/,''))+' \u00b7 '+esc(RAM[i].cap)+' GB</span>';
+    let verdict='';
+    if(chInfo){
+      const chList=chInfo.used.map(c=>'channel '+c).join(' and ');
+      const nUsed=chInfo.used.length;
+      if(nUsed>1) verdict='<div class="chan-verdict ok"><span class="material-symbols-outlined">check_circle</span>'+(nUsed===2?'Dual':nUsed===3?'Triple':nUsed===4?'Quad':nUsed+'-')+' channel \u2014 modules are in '+esc(chList)+'</div>';
+      else if(singleCh) verdict='<div class="chan-verdict warn" style="cursor:pointer" onclick="return goFaq(\'ram-channel\')"><span class="material-symbols-outlined">warning</span>Single channel \u2014 the firmware reports all '+RAM.length+' modules in '+esc(chList)+'. Moving one to another channel roughly doubles memory bandwidth (check the motherboard manual for the recommended slots).</div>';
+      else if(RAM.length===1) verdict='<div class="chan-verdict"><span class="material-symbols-outlined">info</span>One module, so memory runs in single channel. A matching second module in another channel would enable dual channel.</div>';
+    } else if(RAM.length>1){
+      verdict='<div class="chan-verdict"><span class="material-symbols-outlined">info</span>This PC\u2019s slot labels don\u2019t say which channel each module is in, so the map below is a list, not the physical slot order.</div>';
+    }
+    if(chInfo&&chInfo.layout){
+      h+='<div><div class="dp-section-label">Slot map</div><div class="dp-card">'+verdict+'<div class="slot-chans">'+
+        chInfo.layout.map(c=>'<div class="slot-chan"><div class="slot-chan-label">Channel '+c.ch+'</div><div class="slot-grid">'+
+          c.slots.map(sl=>sl.mod>=0?modChip(sl.mod):'<span class="vol-chip plain slot-chip empty">'+(sl.label?'<span class="slot-pos">'+esc(sl.label)+'</span>':'')+'Empty</span>').join('')+
+        '</div></div>').join('')+
+        '</div></div></div>';
+    } else if(RAMSLOTS||verdict){
+      const n=Math.max(+RAMSLOTS||0,RAM.length);
+      h+='<div><div class="dp-section-label">Slot map</div><div class="dp-card">'+verdict+'<div class="slot-grid" style="grid-template-columns:repeat('+n+',1fr)">'+
+        RAM.map((m,i)=>modChip(i)).join('')+
+        Array.from({length:Math.max(0,n-RAM.length)},()=>'<span class="vol-chip plain slot-chip empty">Empty</span>').join('')+
+        '</div></div></div>';
+    }
   }
 
   h+='<div><div class="dp-section-label">Modules ('+RAM.length+')</div><div class="vol-grid">';
@@ -4774,6 +4925,7 @@ function reliabilityexport {
             $rawRam = @(Get-CimInstance Win32_PhysicalMemory -ErrorAction Stop | ForEach-Object {
                 [PSCustomObject]@{
                     slot  = "$($_.DeviceLocator)"
+                    bank  = "$($_.BankLabel)".Trim()
                     mfr   = "$($_.Manufacturer)".Trim()
                     pn    = "$($_.PartNumber)".Trim()
                     cap   = "$([math]::Round($_.Capacity / 1GB))"
@@ -4806,6 +4958,7 @@ function reliabilityexport {
                 }
                 [PSCustomObject]@{
                     slot     = $displaySlot
+                    bank     = $_.bank
                     mfr      = $mfrResolved
                     pn       = $_.pn
                     cap      = $_.cap
