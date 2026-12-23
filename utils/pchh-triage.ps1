@@ -2790,10 +2790,18 @@ function renderSummary(){
 // 6008's message holds the real crash time ("The previous system shutdown at 8:53:04 AM on 9/24/2026 was
 // unexpected"); the event itself is only logged on the next boot. Strip U+200E marks Windows puts
 // around the date parts. Localised messages won't match - caller falls back to the logged time.
-function parse6008(msg){
+// The date inside the message follows the PC's regional format (28/12/2026 in the UK, 12/28/2026 in
+// the US), so try both orders and keep the latest real date that isn't after the event was logged.
+function parse6008(msg,logged){
   const m=String(msg||'').replace(/[\u200e\u200f]/g,'')
     .match(/(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)?.*?(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
-  return m?parseDate(m[5]+'/'+m[6]+'/'+m[7]+' '+m[1]+':'+m[2]+':'+m[3]+(m[4]?' '+m[4]:'')):null;
+  if(!m||!logged)return null;
+  const time=' '+m[1]+':'+m[2]+':'+m[3]+(m[4]?' '+m[4]:'');
+  const opts=[[+m[5],+m[6]],[+m[6],+m[5]]].map(([mon,day])=>{
+    const d=parseDate(mon+'/'+day+'/'+m[7]+time);
+    return d&&d.getMonth()===mon-1&&d.getDate()===day?d:null;
+  }).filter(d=>d&&d-logged<=2*60*1000);
+  return opts.length?opts.reduce((a,b)=>b>a?b:a):null;
 }
 // Merges Kernel-Power 41 (System log) with reliability history's 'EventLog' (6008) records - both
 // describe the same incident - and works out what can be said about each one. Shown inline on the
@@ -2806,8 +2814,8 @@ function getShutdowns(){
     const bc=(r.bc&&String(r.bc)!=='0')?String(r.bc):'';
     return {d:parseDate(r.t),bc,pbt:r.pbt?parseDate(r.pbt):null,kp:true};
   }).filter(x=>x.d);
-  const rel=relEvents.filter(e=>e.s==='EventLog').map(e=>({d:e.d,crash:parse6008(e.m),bc:'',pbt:null,rel:true}));
-  const sys6008=SYSEVT.filter(r=>String(r.id)==='6008').map(r=>({d:parseDate(r.t),crash:parse6008(r.msg),bc:'',pbt:null,sys:true})).filter(x=>x.d);
+  const rel=relEvents.filter(e=>e.s==='EventLog').map(e=>({d:e.d,crash:parse6008(e.m,e.d),bc:'',pbt:null,rel:true}));
+  const sys6008=SYSEVT.filter(r=>String(r.id)==='6008').map(r=>({d:parseDate(r.t),crash:parse6008(r.msg,parseDate(r.t)),bc:'',pbt:null,sys:true})).filter(x=>x.d);
   const merged=[];
   [...kp41,...rel,...sys6008].sort((a,b)=>b.d-a.d).forEach(item=>{
     const dup=merged.find(m=>Math.abs(m.d-item.d)<2*60*1000);
