@@ -1051,7 +1051,7 @@ function load(raw){
   attributeUnknown(relEvents);
   const sysEvents=SYSEVT.map(r=>{
     const d=parseDate(r.t);
-    return {t:r.t, s:r.prov, e:String(r.id), p:r.prov, m:r.msg||'', bc:r.bc, cnt:r.cnt, d, cat:sysCat(r.lvl), src:'sys', dayKey:d?d.toISOString().slice(0,10):'?'};
+    return {t:r.t, s:r.prov, e:String(r.id), p:r.ttl||r.prov, m:r.msg||'', bc:r.bc, cnt:r.cnt, d, cat:sysCat(r.lvl), src:'sys', dayKey:d?d.toISOString().slice(0,10):'?'};
   }).filter(e=>e.d);
   const shuts=getShutdowns();
   const isShutPart=e=>(e.src==='rel'&&e.s==='EventLog')||(e.src==='sys'&&(e.e==='41'||e.e==='6008'));
@@ -1212,6 +1212,7 @@ function summary(e){
   if(e.src==='sys'){
     if(/WHEA/i.test(e.s))return 'Hardware error reported by the CPU/chipset';
     if(e.e==='4101')return 'Display driver stopped responding and recovered';
+    if(e.s==='Application Popup')return 'Error message shown on screen';
     return e.cat==='err'?'System error':e.cat==='warn'?'System warning':'System event';
   }
   if(e.cat==='err'){
@@ -1742,6 +1743,7 @@ function renderWuHistList(){
 }
 const FAQ_DATA=[
 {id:'app-crashes',q:"Application Crashes",a:"This counts how many times a program on your PC has crashed and forced Windows to close it, based on the "+tabLink('rel','Windows Reliability History')+".<br><br>Occasional crashes are normal, especially in games or browsers. A rising number, especially if they're all the same program or all mention the same driver file, usually points to that specific program, a graphics driver, or a plugin/mod rather than Windows itself.",tools:["WhoCrashed","Display Driver Uninstaller (DDU)"]},
+{id:'app-popups',q:"Repeated Error Popups",a:"This counts how many times the same error message box appeared on screen, based on the Windows System log. Identical messages are grouped into one entry.<br><br>Some programs show their own error box instead of crashing in a way Windows records, so these can be missing from the application crash count. The message shows what the program reported, not necessarily the cause.",tools:[]},
 {id:'overlay-hook-crash',q:"Crash Caused by an Overlay or Hook",a:"Overlays and capture tools (RivaTuner / MSI Afterburner's on-screen display, Discord, Steam, OBS game capture, ReShade and similar) work by injecting a DLL into the game. When a game crashes inside one of those DLLs, the overlay is the cause, not the game, Windows or the hardware.<br><br>A module name ending in <span class='mono'>_unloaded</span> means the overlay had already been removed from the game when it crashed, but the game still tried to use it. Anti-cheat software (Vanguard, Easy Anti-Cheat) is a common trigger for this.<br><br>Fix: close the overlay before playing, or exclude the game in the overlay's settings. For RivaTuner, add the game's .exe as a profile and set <b>Application detection level</b> to <b>None</b>.",tools:[]},
 {id:'unexpected-shutdown',q:"Unexpected Shutdowns",a:"Windows didn't shut down properly last time, meaning it never received the normal 'the user is turning off the PC' signal. This can be caused by:<ul style='margin:8px 0 8px 20px;padding:0'><li>a full system crash (a 'blue screen')</li><li>a power cut</li><li>overheating (thermal shutdown)</li><li>someone holding the power button</li><li>the PC freezing and being force-restarted</li></ul>If a specific bugcheck code is shown, that's the technical reason Windows gave. It can point toward whether this is a hardware, driver, or Windows problem. Most bugcheck codes are Google-able and have common fixes.<br><br>When Windows detects the power button was physically held down for 4+ seconds, it records that moment separately from the shutdown itself - that's shown as 'Power button held down' with the exact time, which usually means the PC was unresponsive and had to be force-closed rather than crashing cleanly with a bugcheck.",tools:["WhoCrashed","OCCT","MemTest86","Display Driver Uninstaller (DDU)"]},
 {id:'memory-dump',q:"Memory Dump",a:"When Windows crashes badly, a 'blue screen' happens. Windows tries to save a snapshot of exactly what the computer was doing at that moment to a file called a memory dump.<br><br>Memory dump(s) are included in the zip this tool creates. If you have them, you can share the zip file with us and we'll try to debug for you. Memory dumps are one of the most useful pieces of evidence for figuring out precisely what caused a crash.<br><br>If there are no memory dumps in the zip file but you've been experiencing crashes, shutdowns, or freezing, that means Windows wasn't able to create one. This can (but not always) indicate a hardware problem over a software one. Windows will usually try to generate a memory dump when the system crashes.",tools:["WhoCrashed"]},
@@ -1797,7 +1799,7 @@ const FAQ_DATA=[
 {id:'software-rgb',q:"RGB / Peripheral Software",a:"Software like Corsair iCUE, Razer Synapse, Logitech G HUB, and similar RGB/peripheral control suites has a real history of causing background crashes, high idle CPU/RAM usage, and driver conflicts, even though each individual program is legitimate.",tools:[]},
 {id:'software-audio',q:"Audio / Overlay Software",a:"Tools like Nahimic, GeForce Experience, Xbox Game Bar, and Streamlabs OBS can conflict with each other or with games, particularly when more than one is trying to add an overlay at the same time.",tools:[]},
 {id:'software-network',q:"Flagged Network Software",a:"Software like Killer Network Manager or Hola VPN has a known history of causing latency spikes, packet loss, or other connectivity problems on some systems.",tools:[]},
-{id:'software-shell',q:"Shell/Taskbar Tweak Tools",a:"Tools like TranslucentTB, ExplorerPatcher, StartAllBack, Start11, Open-Shell, or Windhawk modify Windows Explorer or the taskbar/Start menu's appearance and behaviour, often by hooking into or patching explorer.exe itself.<br><br>They're generally safe day-to-day, but because they hook into core shell processes, they're a common cause of taskbar/Start menu glitches, explorer.exe crashes, or freezes after a Windows feature update changes something they relied on. Worth ruling out first if that's the symptom.",tools:[]},
+{id:'software-shell',q:"Shell/Taskbar Tweak Tools",a:"Tools like TranslucentTB, ExplorerPatcher, StartAllBack, Start11, Open-Shell, or Windhawk modify Windows Explorer or the taskbar/Start menu's appearance and behaviour, often by hooking into or patching explorer.exe itself.<br><br>They're generally safe day-to-day, but because they hook into core shell processes, they're a common cause of taskbar/Start menu glitches, explorer.exe crashes, or freezes after a Windows feature update changes something they relied on. Worth ruling out first if that's the symptom.<br><br>Windhawk can also load into other programs, not just Explorer. If a game or app keeps crashing, fully exit Windhawk, stop its service, and test again. Being flagged here doesn't prove it's the cause.",tools:[]},
 {id:'software-cheat',q:"Game Exploit / Cheat Tool",a:"Tools like JJSploit, Synapse X, Krnl, Fluxus, and similar Roblox/game script executors, along with general memory-editors like Cheat Engine, are flagged here because they carry real risk beyond just breaking the rules of a game:<ul style='margin:8px 0 8px 20px;padding:0'><li>they're a very common way to end up with genuine malware, since many are distributed through cracked/pirated download sites with a trojan bundled in</li><li>most inject code into a running game process, which is exactly the pattern antivirus and anti-cheat software is built to catch - a wave of false-positive detections or a sudden anti-cheat ban often traces straight back to one of these</li><li>some game accounts can be permanently banned the moment one of these is detected running, even once</li></ul>This is a factual note that it's installed, not an accusation - but if unexplained AV detections, game bans, or crashes tied to a specific game are the symptom, this is worth checking first.",tools:[]},
 {id:'software-fancontrol',q:"Multiple Fan-Control Programs",a:"Programs like Lian Li L-Connect, FanControl, SpeedFan, Fan Xpert, and RGB/fan hubs such as Corsair iCUE, NZXT CAM, MSI Dragon Center, or ASUS Armoury Crate can all set fan curves directly through the motherboard or a fan controller.<br><br>Running more than one of these at the same time means they can end up fighting over the same fans - each one periodically re-applying its own curve over the other's - which shows up as fans that surge, stall, or cycle speed for no clear reason. The fix is usually to pick one and fully close (not just minimize) the others, since some keep running in the background even without a visible window.",tools:[]},
 {id:'software-wallpaperengine',q:"Wallpaper Engine",a:"Wallpaper Engine renders an animated or interactive desktop background, which means it's continuously using the GPU in the background rather than sitting idle like a static wallpaper would.<br><br>This is a common, easy-to-miss cause of a GPU that never drops to idle, higher-than-expected power draw or fan noise while 'doing nothing', and lower FPS or stutter in games if it isn't set to pause automatically on fullscreen apps (check its Playback settings if so). Nothing wrong with the software itself - just worth knowing it's running if one of those symptoms shows up.",tools:[]},
@@ -1924,7 +1926,7 @@ function renderExtensions(){
   if(!SECURITY||!SECURITY.extensions||!SECURITY.extensions.length){
     v.innerHTML='<div class="dp-head"><div class="dp-crumb"><span class="crumb">Software <span class="material-symbols-outlined" style="font-size:16px">chevron_right</span> <b>Browser Extensions</b></span></div>'+
       '<div class="dp-title-row"><div><div class="dp-title">Browser extensions</div></div></div></div>'+
-      '<div class="dp-content"><div class="dp-card"><div class="dp-empty">No browser extension data embedded. Many machines genuinely have none installed.</div></div></div>';
+      '<div class="dp-content"><div class="dp-card"><div class="dp-empty">'+(SECURITY?'No browser extensions found. Many machines genuinely have none installed.':"Browser extension data couldn't be collected, so this doesn't mean there are none.")+'</div></div></div>';
     return;
   }
   const byBrowser={};
@@ -2296,6 +2298,12 @@ function renderSummary(){
   Object.values(hookHits).forEach(h=>notes.push(dataLink('rel','overlay-hook-crash',
     '<span class="r"><b>'+h.pids.size+'</b> '+esc(h.app)+' crash session'+(h.pids.size>1?'s':'')+' caused by '+esc(h.src)+' ('+esc(h.mod)+')</span>')));
   notes.push(crashes?dataLink('rel','app-crashes','<span class="r"><b>'+crashes+'</b> Application crash'+(crashes>1?'es':'')+'</span>'):'<span class="g">No application crashes</span>');
+  // Error popups (Application Popup 26), already grouped by the script. An app that shows its own
+  // error box never reaches reliability history, so repeated ones are called out here.
+  SYSEVT.filter(r=>r.prov==='Application Popup'&&+r.cnt>=3).sort((a,b)=>b.cnt-a.cnt).slice(0,3).forEach(r=>{
+    const txt=String(r.ttl||'Error popup');
+    notes.push(dataLink('rel','app-popups','<span class="y"><b>'+(+r.cnt)+'</b> error popups: '+esc(txt.length>90?txt.slice(0,87)+'...':txt)+'</span>'));
+  });
   // Unexpected shutdowns: reliability history (6008-derived) and Kernel-Power 41 record the
   // same incident. Report one merged line, using the larger count if they disagree.
   const shutdownCount=shutdowns;
@@ -2388,6 +2396,15 @@ function renderSummary(){
   if(fanApps.size>1){
     notes.push(dataLink('apps','software-fancontrol','<span class="y">Multiple fan-control programs active: '+esc([...fanApps].sort().join(', '))+' &mdash; these can fight over the same fan curves and cause erratic or noisy fan behaviour</span>'));
   }
+  // Windhawk loads its mods into other programs, so it's worth ruling out - but only raised when
+  // it's actually running and something keeps failing. Installed on its own, it stays neutral below.
+  const repeatPopups=SYSEVT.some(r=>r.prov==='Application Popup'&&+r.cnt>=3);
+  const crashesByApp={};
+  relEvents.forEach(e=>{if(e.cat==='err'&&e.s==='Application Error'){const k=(e.p||'').toLowerCase();crashesByApp[k]=(crashesByApp[k]||0)+1;}});
+  const repeatCrashes=Object.values(crashesByApp).some(n=>n>=3); // the same program, not three unrelated one-offs
+  if(PROCS.some(p=>/^windhawk/i.test(p.name))&&(repeatCrashes||repeatPopups)){
+    notes.push(dataLink('apps','software-shell','<span class="y">Windhawk is running and this PC has repeated '+(repeatCrashes&&repeatPopups?'crashes and error popups':repeatPopups?'error popups':'crashes')+' &mdash; it modifies other programs, so test with it fully closed</span>'));
+  }
   Object.keys(foundSoft).forEach(grp=>{
     const items=[...foundSoft[grp]].sort().join(', ');
     // Neutral by design: being installed isn't a problem. Software only gets colour when a
@@ -2395,6 +2412,13 @@ function renderSummary(){
     softNotes.push('<span class="diag-soft-cat">'+esc(SOFT_GROUP_LABEL[grp]||grp)+'<span class="sr">: </span></span>'+dataLink('apps',SOFT_FAQ[grp]||'',esc(items)));
   });
 
+  const secMissing=missingSecurityText();
+  if(secMissing)notes.push(dataLink('security','','<span class="y">'+esc(secMissing)+'</span>'));
+  // These don't rely on SECURITY, so they still show when it's missing
+  gamingIssues().forEach(i=>notes.push(dataLink('gpu','gaming-settings','<span class="y">'+esc(i.text)+'</span>')));
+  virtIssues().forEach(i=>notes.push(dataLink('security',i.faq,'<span class="y">'+esc(i.text)+'</span>')));
+  ((TWEAKS&&TWEAKS.settings)||[]).filter(t=>t.sev==='err'||t.sev==='warn').forEach(t=>notes.push(dataLink('security','tweaked-settings','<span class="'+(t.sev==='err'?'r':'y')+'">'+esc(t.label)+(t.cat==='Disabled services'?' service disabled':'')+'</span>')));
+  ((TWEAKS&&TWEAKS.tools)||[]).forEach(t=>notes.push(dataLink('security','tweak-tools','Signs of '+esc(t.name)+' <span style="color:var(--faint)">('+esc(t.detail)+')</span>')));
   if(SECURITY){
     if(SECURITY.defender&&SECURITY.defender.rtp!=='True')notes.push(dataLink('security','defender-rtp','<span class="r">Windows Defender real-time protection is disabled</span>'));
     if(SECURITY.firewall&&SECURITY.firewall.some(f=>f.enabled!=='True')){
@@ -2409,10 +2433,6 @@ function renderSummary(){
       else notes.push(dataLink('security','defender-threats','<span style="color:var(--dim)">'+SECURITY.threats.length+' past threat detection'+(SECURITY.threats.length>1?'s':'')+', all handled by Windows Defender</span>'));
     }
     if(SECURITY.exclFlags&&SECURITY.exclFlags.length)notes.push(dataLink('security','defender-exclusions','<span class="y"><b>'+SECURITY.exclFlags.length+'</b> risky Defender exclusion'+(SECURITY.exclFlags.length>1?'s':'')+'</span>'));
-    gamingIssues().forEach(i=>notes.push(dataLink('gpu','gaming-settings','<span class="y">'+esc(i.text)+'</span>')));
-    virtIssues().forEach(i=>notes.push(dataLink('security',i.faq,'<span class="y">'+esc(i.text)+'</span>')));
-    ((TWEAKS&&TWEAKS.settings)||[]).filter(t=>t.sev==='err'||t.sev==='warn').forEach(t=>notes.push(dataLink('security','tweaked-settings','<span class="'+(t.sev==='err'?'r':'y')+'">'+esc(t.label)+(t.cat==='Disabled services'?' service disabled':'')+'</span>')));
-    ((TWEAKS&&TWEAKS.tools)||[]).forEach(t=>notes.push(dataLink('security','tweak-tools','Signs of '+esc(t.name)+' <span style="color:var(--faint)">('+esc(t.detail)+')</span>')));
     if(SECURITY.hostsFlags&&SECURITY.hostsFlags.length)notes.push(dataLink('security','hosts-redirect','<span class="y">Hosts file redirects a known update/security domain</span>'));
     if(SECURITY.startupFlags&&SECURITY.startupFlags.length)notes.push(dataLink('security','startup-flagged','<span class="y"><b>'+SECURITY.startupFlags.length+'</b> flagged startup entr'+(SECURITY.startupFlags.length>1?'ies':'y')+'</span>'));
     if(SECURITY.rdp&&SECURITY.rdp.enabled){
@@ -2430,7 +2450,7 @@ function renderSummary(){
     }
   }
   const gpuDrvRe=/nvlddmkm|amdwddmg|amdkmdag|atikmdag/i;
-  const tdrEvents=SYSEVT.filter(r=>String(r.id)==='4101'||gpuDrvRe.test(r.prov)||gpuDrvRe.test(r.msg||''));
+  const tdrEvents=SYSEVT.filter(r=>r.prov!=='Application Popup'&&(String(r.id)==='4101'||gpuDrvRe.test(r.prov)||gpuDrvRe.test(r.msg||'')));
   if(tdrEvents.length){
     const drv=[...new Set(tdrEvents.map(r=>{const m2=(r.prov+' '+(r.msg||'')).match(gpuDrvRe);return m2?m2[0].toLowerCase():null;}).filter(Boolean))];
     notes.push(dataLink('rel','gpu-tdr','<span class="r"><b>'+tdrEvents.length+'</b> display driver timeout/reset event'+(tdrEvents.length>1?'s':'')+(drv.length?' ('+esc(drv.join(', '))+')':'')+'</span>'));
@@ -2855,6 +2875,12 @@ function secJump(title){
   if(card){card.scrollIntoView({behavior:'smooth',block:'start'});card.classList.add('sec-flash');setTimeout(()=>card.classList.remove('sec-flash'),1600);}
   return false;
 }
+// Null means the check itself failed, not that it found nothing - so say so rather than letting the
+// tab read as a clean bill of health. Shared by the Security tab and the Diagnostic Summary.
+function missingSecurityText(){
+  const m=[!SECURITY?'Security data':'',!TWEAKS?'Changed-settings data':''].filter(Boolean);
+  return m.length?(m.length>1?'Security and changed-settings data':m[0])+" couldn't be collected":'';
+}
 function renderSecurity(){
   const v=document.getElementById('securityView');
   const sp=parseSpecs(SPECS);
@@ -2899,6 +2925,8 @@ function renderSecurity(){
   // status line and the summary always agree. TPM / Secure Boot off are reference-only there,
   // so they're not counted here either. Each issue names the card it lives in so it can be jumped to.
   const secIssues=[];
+  const missingText=missingSecurityText();
+  if(missingText)secIssues.push({sev:'warn',text:missingText,card:'Data not collected'});
   if(SECURITY){
     if(d&&d.rtp!=='True')secIssues.push({sev:'err',text:'Windows Defender real-time protection is disabled',card:'Windows Defender'});
     const fwOff=(SECURITY.firewall||[]).filter(f=>f.enabled!=='True').map(f=>f.profile||f.name).filter(Boolean);
@@ -2944,6 +2972,11 @@ function renderSecurity(){
   }
 
   const cards=[];
+  if(missingText){
+    const lost=[!SECURITY?'Defender, firewall, exclusions, startup entries, hosts file, Remote Desktop, BitLocker and browser extensions':'',!TWEAKS?'disabled services, changed settings and tweaking tools':''].filter(Boolean).join('; ');
+    cards.push('<div class="dp-card"><div class="dp-card-head"><div class="dp-card-title">Data not collected</div></div>'+
+      '<div class="dp-flag-row"><span class="material-symbols-outlined">warning</span><span>'+esc(missingText)+'. Not checked: '+esc(lost)+'. This does not mean they are fine - run the triage tool again as administrator, or check them by hand.</span></div></div>');
+  }
   if(tpmStatus||secureBoot||uac){
     let c='<div class="dp-card"><div class="dp-card-head"><div class="dp-card-title">Firmware &amp; account security</div></div><div class="dp-kv">';
     if(tpmStatus)c+='<dt>'+flagLink('tpm','TPM')+'</dt><dd style="color:'+(tpmStatus==='Enabled'?'var(--ok)':'var(--err)')+'">'+esc(tpmStatus)+(tpmVersion?' <span style="color:var(--faint)">('+esc(tpmVersion)+')</span>':'')+'</dd>';
@@ -4378,11 +4411,11 @@ function Get-PchhBitFlipHint {
         days       = $Days
         crashCount = $crashes.Count
         codes      = @($distinct | Sort-Object | ForEach-Object { $n = $stopNames['{0:X}' -f $_]; if ($n) { '0x{0:X} {1}' -f $_, $n } else { '0x{0:X}' -f $_ } })
-        pairs      = @($pairs)
+        pairs      = $pairs.ToArray()   # @() throws on this list type
         sameInstr  = $sameInstr
         noDump     = $noDump
         sleeps     = $sleeps
-        notes      = @($notes)
+        notes      = $notes.ToArray()
         crashes    = @($crashes | Sort-Object Time -Descending | ForEach-Object {
                         [pscustomobject]@{
                             t    = $_.Time.ToString("MM'/'dd'/'yyyy HH:mm")
@@ -4628,7 +4661,8 @@ function Get-PchhTweaks {
         } catch { }
     }
 
-    return [pscustomobject]@{ tools = @($tools); settings = @($settings) }
+    # .ToArray(), not @(): @() on a List[object] made by New-Object throws 'Argument types do not match'
+    return [pscustomobject]@{ tools = $tools.ToArray(); settings = $settings.ToArray() }
 }
 
 # Curated System event log entries (crash / hardware / storage / GPU / service failures)
@@ -4705,6 +4739,38 @@ function Get-CuratedSystemEvents {
             msg  = "$($whea17.Count) corrected PCIe hardware error(s) recorded in the last $lookbackDays days (summarised)."
         }
     }
+
+    # Error boxes shown on screen (Application Popup 26). Windows logs these as Information and they
+    # never reach reliability history, so an app that shows its own error instead of crashing would
+    # otherwise be invisible. Identical messages become one record, as one app can log hundreds.
+    $popups = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Application Popup'; Id = 26; StartTime = $since } -ErrorAction SilentlyContinue | ForEach-Object {
+        # Raw values (0 = window title, 1 = text) - the formatted message is translated
+        $caption = ("$($_.Properties[0].Value)" -replace '\s+', ' ').Trim()
+        $text = ''
+        if ($_.Properties.Count -gt 1) { $text = ("$($_.Properties[1].Value)" -replace '\s+', ' ').Trim() }
+        if (-not $text) { $text = $caption }
+        if ($text) {
+            # Memory addresses differ every time, so they are ignored when grouping
+            [PSCustomObject]@{ Time = $_.TimeCreated; Caption = $caption; Text = $text; Key = ("$caption|$text" -replace '0x[0-9a-fA-F]+', '0x') }
+        }
+    })
+    $out += @($popups | Group-Object Key | Sort-Object Count -Descending | Select-Object -First 30 | ForEach-Object {
+        $byTime = @($_.Group | Sort-Object Time)
+        $first = $byTime[0]
+        $last = $byTime[-1]
+        $range = if ($_.Count -gt 1) { "Shown $($_.Count) times between $($first.Time.ToString('dd MMM yyyy HH:mm')) and $($last.Time.ToString('dd MMM yyyy HH:mm'))." } else { 'Shown once.' }
+        $title = if ($last.Text.Length -gt 140) { $last.Text.Substring(0, 137) + '...' } else { $last.Text }
+        [PSCustomObject]@{
+            t    = $last.Time.ToString("MM'/'dd'/'yyyy HH:mm:ss")
+            prov = 'Application Popup'
+            id   = '26'
+            lvl  = 3
+            bc   = ''
+            cnt  = $_.Count
+            ttl  = $title
+            msg  = "Window title: $($last.Caption)`nMessage: $($last.Text)`n`n$range"
+        }
+    })
 
     return $out
 }
@@ -5749,7 +5815,7 @@ function reliabilityexport {
                 threats          = $threats
                 exclusions       = $exclusions
                 exclFlags        = $exclFlags
-                exclList         = @($exclList)
+                exclList         = $exclList.ToArray()   # @() throws on this list type
                 hostsCustom      = $hostsCustom
                 hostsFlags       = $hostsFlags
                 startupFlags     = $startupFlags
