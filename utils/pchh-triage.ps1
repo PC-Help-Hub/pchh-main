@@ -4700,6 +4700,20 @@ function Get-CuratedSystemEvents {
     $whea17 = @($matched | Where-Object { $_.ProviderName -like '*WHEA-Logger' -and $_.Id -eq 17 })
     $keep   = @($matched | Where-Object { -not ($_.ProviderName -like '*WHEA-Logger' -and $_.Id -eq 17) })
 
+    # One failing disk can log the same error a thousand times, which would use up the 400 limit and
+    # push everything else out. More than 50 of the same error become one record with a count.
+    # Crash and GPU reset events are exempt - the viewer counts those one by one.
+    $floods = @()
+    $rest   = @()
+    foreach ($type in @($keep | Group-Object { "$($_.ProviderName)|$($_.Id)" })) {
+        if ($type.Count -le 50 -or $type.Name -match 'nvlddmkm\||\|(41|1001|4101|6008)$') { $rest += $type.Group; continue }
+        # Split by first line, so errors on different drives stay separate
+        foreach ($same in @($type.Group | Group-Object { ("$($_.Message)" -split "`r?`n")[0] -replace '0x[0-9a-fA-F]+', '0x' })) {
+            if ($same.Count -gt 50) { $floods += $same } else { $rest += $same.Group }
+        }
+    }
+    $keep = @($rest | Sort-Object TimeCreated -Descending)
+
     $out = @($keep | Select-Object -First 400 | ForEach-Object {
         $bc = ''
         $pbt = ''
@@ -4727,6 +4741,19 @@ function Get-CuratedSystemEvents {
         }
     })
 
+    $out += @($floods | ForEach-Object {
+        $byTime = @($_.Group | Sort-Object TimeCreated)
+        [PSCustomObject]@{
+            t    = $byTime[-1].TimeCreated.ToString("MM'/'dd'/'yyyy HH:mm:ss")
+            prov = ($byTime[-1].ProviderName -replace '^Microsoft-Windows-', '')
+            id   = "$($byTime[-1].Id)"
+            lvl  = [int]$byTime[-1].Level
+            bc   = ''
+            cnt  = $_.Count
+            msg  = "Logged $($_.Count) times between $($byTime[0].TimeCreated.ToString('dd MMM yyyy HH:mm')) and $($byTime[-1].TimeCreated.ToString('dd MMM yyyy HH:mm')). Most recent:`n`n$($byTime[-1].Message)"
+        }
+    })
+
     if ($whea17.Count -gt 0) {
         $latest = $whea17 | Sort-Object TimeCreated -Descending | Select-Object -First 1
         $out += [PSCustomObject]@{
@@ -4750,8 +4777,9 @@ function Get-CuratedSystemEvents {
         if ($_.Properties.Count -gt 1) { $text = ("$($_.Properties[1].Value)" -replace '\s+', ' ').Trim() }
         if (-not $text) { $text = $caption }
         if ($text) {
-            # Memory addresses differ every time, so they are ignored when grouping
-            [PSCustomObject]@{ Time = $_.TimeCreated; Caption = $caption; Text = $text; Key = ("$caption|$text" -replace '0x[0-9a-fA-F]+', '0x') }
+            # Memory addresses differ every time, so they are ignored when grouping. Error codes
+            # (0xC0.., 0x80.., 0xE0..) are kept, as a different code is a different problem.
+            [PSCustomObject]@{ Time = $_.TimeCreated; Caption = $caption; Text = $text; Key = ("$caption|$text" -replace '0x(?![CE8]0)[0-9a-f]{6,16}', '0x') }
         }
     })
     $out += @($popups | Group-Object Key | Sort-Object Count -Descending | Select-Object -First 30 | ForEach-Object {
@@ -4759,7 +4787,9 @@ function Get-CuratedSystemEvents {
         $first = $byTime[0]
         $last = $byTime[-1]
         $range = if ($_.Count -gt 1) { "Shown $($_.Count) times between $($first.Time.ToString('dd MMM yyyy HH:mm')) and $($last.Time.ToString('dd MMM yyyy HH:mm'))." } else { 'Shown once.' }
-        $title = if ($last.Text.Length -gt 140) { $last.Text.Substring(0, 137) + '...' } else { $last.Text }
+        # The window title often says more than the text ("Delayed Write Failed"), unless it's just "Error"
+        $title = if ($last.Caption -and $last.Caption -ne $last.Text -and $last.Caption -notmatch '^(Error|Warning|Information)$') { "$($last.Caption): $($last.Text)" } else { $last.Text }
+        if ($title.Length -gt 140) { $title = $title.Substring(0, 137) + '...' }
         [PSCustomObject]@{
             t    = $last.Time.ToString("MM'/'dd'/'yyyy HH:mm:ss")
             prov = 'Application Popup'
